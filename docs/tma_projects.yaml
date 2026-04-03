@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=./config/tma_projects.schema.json
+projects:
+  - name: "Holcim Sites Mapping"
+    summary: "This project is focused on mapping the locations of Holcim sites globally. It involves collecting and analyzing geospatial data to create accurate maps of Holcim's operational sites."
+    gcp_projects:
+      - "holcim-sites-mapping"
+    repositories:
+      - "devoteamgcloud/fr-holcim-sites-mapping-front"
+      - "devoteamgcloud/fr-holcim-sites-mapping-back"

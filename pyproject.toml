@@ -1,0 +1,33 @@
+[project]
+name = "monitoring-dgtl"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "debugpy>=1.8.20",
+    "google-adk>=1.26.0",
+    "httpx>=0.28.1",
+    "justhtml>=1.13.0",
+    "markdown>=3.10.2",
+    "premailer>=3.10.0",
+    "python-dateutil>=2.9.0.post0",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.15.5"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

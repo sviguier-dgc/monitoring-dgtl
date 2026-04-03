@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "MonitoringProjectConfig": {
+      "properties": {
+        "name": {
+          "description": "The display name of the monitored project.",
+          "title": "Name",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "description": "A short description of what this project does, providing context to the analyst agent.",
+          "title": "Summary",
+          "type": "string"
+        },
+        "gcp_projects": {
+          "description": "List of GCP project IDs to collect logs and errors from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Gcp Projects",
+          "type": "array"
+        },
+        "repositories": {
+          "description": "List of GitHub repositories associated with this project (e.g., 'owner/repo').",
+          "items": {
+            "type": "string"
+          },
+          "title": "Repositories",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "MonitoringProjectConfig",
+      "type": "object"
+    }
+  },
+  "description": "Container for all TMA projects from tma_projects.yaml.",
+  "properties": {
+    "projects": {
+      "description": "List of all projects to be monitored in the pipeline.",
+      "items": {
+        "$ref": "#/$defs/MonitoringProjectConfig"
+      },
+      "title": "Projects",
+      "type": "array"
+    }
+  },
+  "title": "TMAProjectsConfig",
+  "type": "object"
+}
