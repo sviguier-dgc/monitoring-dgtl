@@ -8,6 +8,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
+import monitor
 from monitor.schema import MonitoringProjectConfig, MonitoringSettings, RunContext, TMAProjectsConfig
 
 
@@ -32,14 +33,15 @@ def get_timestamp() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _get_project_root() -> Path:
+    """Find the project root by locating the top-level 'monitor' package."""
+    monitor_init_path = Path(monitor.__file__).resolve()
+    return monitor_init_path.parent.parent
+
+
 def _get_docs_path() -> Path:
-    """Find the docs directory by looking for the project root."""
-    current = Path(__file__).resolve()
-    for parent in current.parents:
-        if (parent / "pyproject.toml").exists():
-            return parent / "docs"
-    # Fallback to relative path if pyproject.toml is not found
-    return current.parents[3] / "docs"
+    """Find the docs directory dynamically based on the project root."""
+    return _get_project_root() / "docs"
 
 
 def _load_yaml_file(file_path: Path) -> dict:

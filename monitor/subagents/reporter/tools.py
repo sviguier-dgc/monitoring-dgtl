@@ -1,3 +1,4 @@
+import logging
 import os
 import smtplib
 from email.message import EmailMessage
@@ -7,6 +8,8 @@ from pathlib import Path
 
 import markdown
 from justhtml import JustHTML
+
+logger = logging.getLogger(__name__)
 
 
 @lru_cache(maxsize=1)
@@ -66,30 +69,38 @@ def send_markdown_email(recipient: str, subject: str, body: str):
         subject (str): The subject of the email.
         body (str): The body content of the email in Markdown format.
     """
+    logger.info(f"Attempting to send email to {recipient} with subject '{subject}'")
 
     recipient = recipient.strip()
     subject = subject.strip()
     body = body.strip()
 
     if not body:
+        logger.error("SMTP Error: body is empty; refusing to send blank email.")
         return "SMTP Error: body is empty; refusing to send blank email."
 
     safe_html = _markdown_to_safe_html(body)
 
     if not recipient:
+        logger.error("SMTP Error: recipient is required.")
         return "SMTP Error: recipient is required."
     if not subject:
+        logger.error("SMTP Error: subject is required.")
         return "SMTP Error: subject is required."
     if not safe_html.strip():
+        logger.error("SMTP Error: generated HTML body is empty; refusing to send blank email.")
         return "SMTP Error: generated HTML body is empty; refusing to send blank email."
 
     gmail_user = (os.getenv("GMAIL_USER") or "").strip()
     gmail_password = (os.getenv("GMAIL_PASSWORD") or "").strip()
     if not gmail_user or not gmail_password:
+        logger.error("SMTP Error: missing GMAIL_USER or GMAIL_PASSWORD.")
         return "SMTP Error: missing GMAIL_USER or GMAIL_PASSWORD."
 
     try:
         _send_html_email(gmail_user, gmail_password, recipient, subject, safe_html)
+        logger.info(f"Successfully sent email to {recipient}")
         return f"Successfully sent email to {recipient}"
     except Exception as e:
+        logger.error(f"SMTP Error: {str(e)}", exc_info=True)
         return f"SMTP Error: {str(e)}"

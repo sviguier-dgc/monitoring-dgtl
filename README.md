@@ -35,6 +35,7 @@ For production, the agent is wrapped in a FastAPI application (`main.py`) design
     ```
 3. Set up your environment variables by copying the example or creating a `.env` file in the root:
     ```env
+    ENV="dev"
     GOOGLE_GENAI_USE_VERTEXAI=0
     GOOGLE_API_KEY="your-gemini-api-key"
     GMAIL_USER="your-email@example.com"
@@ -85,21 +86,32 @@ The application is designed to be deployed as a stateless batch service on **Goo
 
 ### 1. Deploy to Cloud Run
 
-First, build and push the image (for example, using Docker buildx for the correct architecture):
+The first time you deploy, make sure to build and push the Docker image to Google Container Registry or Artifact Registry. The provided `Dockerfile` is optimized for production use, including pre-installing the Observability MCP server globally.
 
 ```bash
-docker buildx build --no-cache --platform linux/amd64 \
-  -t europe-west1-docker.pkg.dev/<YOUR_PROJECT_ID>/cloud-run-source-deploy/monitoring-dgtl:latest \
-  --push .
+gcloud artifacts repositories create tma-monitoring-agent-repo \
+    --repository-format=docker \
+    --location=europe-west1
 ```
 
-Then, deploy the image to Cloud Run. We mount the `.env` secret at `/run/secrets/.env` (instead of `/app/.env`) to avoid overlaying the application code directory, and tell the application to load it using the `DOTENV_PATH` environment variable:
+Then, build and push the image:
+
+```bash
+gcloud builds submit \
+  --tag europe-west1-docker.pkg.dev/<YOUR_PROJECT_ID>/tma-monitoring-agent-repo/monitor-agent:latest .
+```
+
+Finally, deploy the image to Cloud Run. We mount the `.env` secret at `/run/secrets/.env` (instead of `/app/.env`) to avoid overlaying the application code directory, and tell the application to load it using the `DOTENV_PATH` environment variable:
 
 ```bash
 gcloud run deploy monitoring-dgtl \
-  --image europe-west1-docker.pkg.dev/<YOUR_PROJECT_ID>/cloud-run-source-deploy/monitoring-dgtl:latest \
+  --image europe-west1-docker.pkg.dev/<YOUR_PROJECT_ID>/tma-monitoring-agent-repo/monitor-agent:latest \
   --project=<YOUR_PROJECT_ID> \
   --region=europe-west1 \
+  --cpu=2 \
+  --memory=2Gi \
+  --timeout=600 \
+  --max-instances=1 \
   --port=8080 \
   --no-allow-unauthenticated \
   --set-env-vars="DOTENV_PATH=/run/secrets/.env" \

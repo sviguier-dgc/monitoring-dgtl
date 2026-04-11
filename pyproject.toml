@@ -8,6 +8,7 @@ dependencies = [
     "debugpy>=1.8.20",
     "fastapi>=0.135.2",
     "google-adk>=1.26.0",
+    "google-cloud-logging>=3.15.0",
     "httpx>=0.28.1",
     "justhtml>=1.13.0",
     "markdown>=3.10.2",
