@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from dotenv import load_dotenv
 from google.adk.agents import SequentialAgent
 from google.adk.agents.callback_context import CallbackContext
@@ -12,7 +14,7 @@ from .subagents.reporter.agent import reporter_agent
 from .subagents.request.agent import request_agent
 from .subagents.request.schema import RunRequest
 
-load_dotenv()
+load_dotenv(os.environ.get("DOTENV_PATH"))
 
 
 def initialize_run_context(callback_context: CallbackContext):

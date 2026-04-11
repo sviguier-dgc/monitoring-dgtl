@@ -1,3 +1,0 @@
-# yaml-language-server: $schema=./config/monitoring_config.schema.json
-timezone: "Europe/Paris"
-report_recipients: ["sebastien.viguier@devoteam.com"]

@@ -1657,13 +1657,16 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "debugpy" },
+    { name = "fastapi" },
     { name = "google-adk" },
     { name = "httpx" },
     { name = "justhtml" },
     { name = "markdown" },
     { name = "premailer" },
     { name = "python-dateutil" },
+    { name = "python-dotenv" },
     { name = "pyyaml" },
+    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
@@ -1674,13 +1677,16 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "debugpy", specifier = ">=1.8.20" },
+    { name = "fastapi", specifier = ">=0.135.2" },
     { name = "google-adk", specifier = ">=1.26.0" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "justhtml", specifier = ">=1.13.0" },
     { name = "markdown", specifier = ">=3.10.2" },
     { name = "premailer", specifier = ">=3.10.0" },
     { name = "python-dateutil", specifier = ">=2.9.0.post0" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
     { name = "pyyaml", specifier = ">=6.0" },
+    { name = "uvicorn", specifier = ">=0.42.0" },
 ]
 
 [package.metadata.requires-dev]

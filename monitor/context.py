@@ -74,16 +74,18 @@ def load_monitoring_project_configs() -> list[MonitoringProjectConfig]:
 
 @lru_cache(maxsize=1)
 def load_monitoring_settings() -> MonitoringSettings:
-    """Load and validate monitoring settings from docs/monitoring_config.yaml using Pydantic."""
-    docs_path = _get_docs_path()
-    file_path = docs_path / "monitoring_config.yaml"
+    """Load and validate monitoring settings from environment variables."""
+    timezone = os.environ.get("MONITORING_TIMEZONE", "Europe/Paris")
+    recipients_str = os.environ.get("MONITORING_REPORT_RECIPIENTS", "")
 
-    data = _load_yaml_file(file_path)
+    report_recipients = []
+    if recipients_str:
+        report_recipients = [email.strip() for email in recipients_str.split(",") if email.strip()]
 
     try:
-        return MonitoringSettings.model_validate(data)
+        return MonitoringSettings(timezone=timezone, report_recipients=report_recipients)
     except ValidationError as e:
-        raise ValueError(f"Invalid monitoring configuration in {file_path}:\n{e}") from e
+        raise ValueError(f"Invalid monitoring configuration from environment variables:\n{e}") from e
 
 
 def _build_monitoring_context_markdown(

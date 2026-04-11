@@ -1,0 +1,30 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.ruff_cache/
+
+# Virtual environments
+.venv
+venv/
+env/
+
+# Environment variables
+.env
+*.env*
+
+# Git
+.git/
+.gitignore
+
+# ADK specific files
+**/.adk/
+
+# MacOS specific files
+.DS_Store
+
+# VS Code specific files
+.vscode
