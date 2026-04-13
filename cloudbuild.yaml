@@ -1,8 +1,12 @@
 steps:
   # 0. Pull the latest image to use for caching (ignore failure if it doesn't exist yet)
   - name: "gcr.io/cloud-builders/docker"
-    entrypoint: 'bash'
-    args: ['-c', 'docker pull europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest || exit 0']
+    entrypoint: "bash"
+    args:
+      [
+        "-c",
+        "docker pull europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest || exit 0",
+      ]
 
   # 1. Build the container image using the pulled image as cache
   - name: "gcr.io/cloud-builders/docker"
@@ -33,13 +37,14 @@ steps:
           --image europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA \
           --project ${PROJECT_ID} \
           --region europe-west1 \
+          --add-volume=name=env-volume,type=cloud-secret,secret=monitoring-dgtl-env \
+          --add-volume-mount=volume=env-volume,mount-path=/app/.env,sub-path=latest \
           --cpu 2 \
           --memory 2Gi \
           --timeout 600 \
           --max-instances 1 \
           --port 8080 \
-          --no-allow-unauthenticated \
-          --set-secrets /app/.env=monitoring-dgtl-env:latest
+          --no-allow-unauthenticated
 
 images:
   - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA"
