@@ -25,7 +25,7 @@ Output requirements:
 Normalization rules:
 - project: use issue project, else use "Unknown Project".
 - occurrence_count: integer >= 1, default 1 when missing.
-- severity: normalize to WARNING or ERROR when possible; otherwise keep source value.
+- severity: normalize to WARNING or ERROR when possible; otherwise keep source value. Respect casing.
 - cause: use the most specific message/signature text; do not paraphrase.
 - link: use console_link/url/link when present, otherwise use "#".
 
