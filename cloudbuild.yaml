@@ -1,0 +1,42 @@
+steps:
+  # 1. Build the container image
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA"
+      - "-t"
+      - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest"
+      - "."
+
+  # 2. Push the container image to Artifact Registry
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent"
+      - "--all-tags"
+
+  # 3. Deploy container image to Cloud Run
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        gcloud run deploy monitoring-dgtl \
+          --image europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA \
+          --project ${PROJECT_ID} \
+          --region europe-west1 \
+          --cpu 2 \
+          --memory 2Gi \
+          --timeout 600 \
+          --max-instances 1 \
+          --port 8080 \
+          --no-allow-unauthenticated \
+          --set-secrets /app/.env=monitoring-dgtl-env:latest
+
+images:
+  - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA"
+  - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

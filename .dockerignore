@@ -12,10 +12,6 @@ wheels/
 venv/
 env/
 
-# Environment variables
-.env
-*.env*
-
 # Git
 .git/
 .gitignore

@@ -18,11 +18,11 @@ runner = InMemoryRunner(app=monitor_app)
 runner.auto_create_session = True
 
 if settings.env == "dev":
-    logging.basicConfig(level=logging.DEBUG)
+    logging.getLogger().setLevel(logging.DEBUG)
 else:
     client = LoggingClient()
     client.setup_logging()
-    logging.basicConfig(level=logging.INFO)
+    logging.getLogger().setLevel(logging.INFO)
 
 
 @asynccontextmanager
