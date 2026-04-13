@@ -1,8 +1,15 @@
 steps:
-  # 1. Build the container image
+  # 0. Pull the latest image to use for caching (ignore failure if it doesn't exist yet)
+  - name: "gcr.io/cloud-builders/docker"
+    entrypoint: 'bash'
+    args: ['-c', 'docker pull europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest || exit 0']
+
+  # 1. Build the container image using the pulled image as cache
   - name: "gcr.io/cloud-builders/docker"
     args:
       - "build"
+      - "--cache-from"
+      - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest"
       - "-t"
       - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA"
       - "-t"
