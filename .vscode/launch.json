@@ -10,6 +10,15 @@
                 "port": 5678
             },
             "justMyCode": true
+        },
+        {
+            "type": "debugpy",
+            "request": "launch",
+            "name": "Debug FastAPI",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": true
         }
     ]
 }
+

@@ -1,5 +1,4 @@
 import logging
-import os
 import smtplib
 from email.message import EmailMessage
 from functools import lru_cache
@@ -8,6 +7,8 @@ from pathlib import Path
 
 import markdown
 from justhtml import JustHTML
+
+from monitor.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -91,8 +92,9 @@ def send_markdown_email(recipient: str, subject: str, body: str):
         logger.error("SMTP Error: generated HTML body is empty; refusing to send blank email.")
         return "SMTP Error: generated HTML body is empty; refusing to send blank email."
 
-    gmail_user = (os.getenv("GMAIL_USER") or "").strip()
-    gmail_password = (os.getenv("GMAIL_PASSWORD") or "").strip()
+    gmail_user = settings.gmail_user
+    gmail_password = settings.gmail_password
+
     if not gmail_user or not gmail_password:
         logger.error("SMTP Error: missing GMAIL_USER or GMAIL_PASSWORD.")
         return "SMTP Error: missing GMAIL_USER or GMAIL_PASSWORD."

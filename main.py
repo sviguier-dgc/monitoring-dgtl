@@ -1,29 +1,28 @@
 import logging
-import os
 import traceback
 from datetime import datetime
 
-import google.cloud.logging
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.concurrency import asynccontextmanager
 from fastapi.responses import JSONResponse
 from google.adk.runners import InMemoryRunner
+from google.cloud.logging import Client as LoggingClient
 from google.genai.types import Content, Part
 from pydantic import BaseModel
 
 from monitor.agent import app as monitor_app
+from monitor.settings import settings
 
 runner = InMemoryRunner(app=monitor_app)
 runner.auto_create_session = True
 
-# Initialise le client Cloud Logging
-client = google.cloud.logging.Client()
-# Connecte le client au système de logging Python standard
-client.setup_logging()
-
-# Maintenant, logging.debug() ira dans "DEBUG" sur GCP
-logging.getLogger().setLevel(logging.INFO)
+if settings.env == "dev":
+    logging.basicConfig(level=logging.DEBUG)
+else:
+    client = LoggingClient()
+    client.setup_logging()
+    logging.basicConfig(level=logging.INFO)
 
 
 @asynccontextmanager
@@ -41,11 +40,7 @@ app = FastAPI(lifespan=lifespan)
 async def global_exception_handler(request: Request, exc: Exception):
     return JSONResponse(
         status_code=500,
-        content={
-            "error": str(exc),
-            "type": type(exc).__name__,
-            "traceback": traceback.format_exc(),  # <--- La mine d'or du débug
-        },
+        content={"error": str(exc), "type": type(exc).__name__, "traceback": traceback.format_exc()},
     )
 
 
@@ -60,8 +55,12 @@ class SchedulerRequest(BaseModel):
 
 @app.post("/run-monitor")
 async def run_monitor(request: SchedulerRequest):
-    if os.getenv("ENV", "dev") == "dev":
-        response = await runner.run_debug(request.prompt)
+    if settings.env == "dev":
+        response = ""
+        for event in await runner.run_debug(request.prompt):
+            if event.is_final_response() and event.content and event.content.parts:
+                response = event.content.parts[0].text
+                break
     else:
         session_id = f"utb-monitor-{int(datetime.now().timestamp())}"
         user_id = "utb-monitor"
@@ -70,14 +69,13 @@ async def run_monitor(request: SchedulerRequest):
             parts=[Part(text=request.prompt)],
         )
 
-        final_response = ""
+        response = ""
         async for event in runner.run_async(user_id=user_id, session_id=session_id, new_message=message):
             if event.is_final_response() and event.content and event.content.parts:
-                final_response = event.content.parts[0].text
-        response = final_response
+                response = event.content.parts[0].text
 
     return {"status": "success", "response": response}
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 8080)))
+    uvicorn.run(app, host="0.0.0.0", port=settings.port)

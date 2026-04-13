@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -8,8 +7,8 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-import monitor
 from monitor.schema import MonitoringProjectConfig, MonitoringSettings, RunContext, TMAProjectsConfig
+from monitor.settings import settings
 
 
 def _parse_iso_timestamp(timestamp: str) -> datetime:
@@ -27,7 +26,7 @@ def _parse_iso_timestamp(timestamp: str) -> datetime:
 
 def get_timestamp() -> datetime:
     """Get the current timestamp in ISO format."""
-    override = os.environ.get("OVERRIDE_TIMESTAMP", "")
+    override = settings.override_timestamp
     if override != "":
         return _parse_iso_timestamp(override)
     return datetime.now(timezone.utc)
@@ -35,8 +34,8 @@ def get_timestamp() -> datetime:
 
 def _get_project_root() -> Path:
     """Find the project root by locating the top-level 'monitor' package."""
-    monitor_init_path = Path(monitor.__file__).resolve()
-    return monitor_init_path.parent.parent
+    monitor_init_path = Path(__file__).resolve().parent
+    return monitor_init_path.parent
 
 
 def _get_docs_path() -> Path:
@@ -77,15 +76,10 @@ def load_monitoring_project_configs() -> list[MonitoringProjectConfig]:
 @lru_cache(maxsize=1)
 def load_monitoring_settings() -> MonitoringSettings:
     """Load and validate monitoring settings from environment variables."""
-    timezone = os.environ.get("MONITORING_TIMEZONE", "Europe/Paris")
-    recipients_str = os.environ.get("MONITORING_REPORT_RECIPIENTS", "")
-
-    report_recipients = []
-    if recipients_str:
-        report_recipients = [email.strip() for email in recipients_str.split(",") if email.strip()]
-
     try:
-        return MonitoringSettings(timezone=timezone, report_recipients=report_recipients)
+        return MonitoringSettings(
+            timezone=settings.monitoring_timezone, report_recipients=settings.monitoring_report_recipients
+        )
     except ValidationError as e:
         raise ValueError(f"Invalid monitoring configuration from environment variables:\n{e}") from e
 

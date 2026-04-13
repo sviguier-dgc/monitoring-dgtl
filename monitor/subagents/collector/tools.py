@@ -4,8 +4,8 @@ from google.adk.tools.mcp_tool import StdioConnectionParams
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 from mcp import StdioServerParameters
 
-# Inherit necessary environment variables for the subprocess,
-# especially GOOGLE_APPLICATION_CREDENTIALS
+# Pass the current environment variables from Cloud Run
+# to allow the MCP tool to access necessary configurations.
 env_vars = os.environ.copy()
 
 gcp_observability_toolset = McpToolset(
@@ -18,4 +18,5 @@ gcp_observability_toolset = McpToolset(
         ),
         timeout=30.0,
     ),
+    errlog=open(os.devnull, "w"),
 )

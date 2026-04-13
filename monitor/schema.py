@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, EmailStr, Field, computed_field
 
 
 class MonitoringProjectConfig(BaseModel):
@@ -12,12 +12,12 @@ class MonitoringProjectConfig(BaseModel):
     summary: str = ""
     gcp_projects: list[str] = Field(default_factory=list)
     repositories: list[str] = Field(default_factory=list)
-    report_recipients: list[str] = Field(default_factory=list)
+    report_recipients: list[EmailStr] = Field(default_factory=list)
 
 
 class MonitoringSettings(BaseModel):
     timezone: str = "Europe/Paris"
-    report_recipients: list[str] = Field(default_factory=list)
+    report_recipients: list[EmailStr] = Field(default_factory=list)
 
 
 class TMAProjectsConfig(BaseModel):
@@ -35,7 +35,7 @@ class RunContext(BaseModel):
     report_window_end_iso: str
     lookback_minutes: int = 24 * 60
     monitoring_context_markdown: str = ""
-    email_recipients: list[str] = Field(default_factory=list)
+    email_recipients: list[EmailStr] = Field(default_factory=list)
     email_subject: str = ""
     send_email_enabled: bool = False
 
