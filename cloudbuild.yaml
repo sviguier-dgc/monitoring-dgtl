@@ -1,33 +1,21 @@
 steps:
-  # 0. Pull the latest image to use for caching (ignore failure if it doesn't exist yet)
+  # 1. Build and push the container image using BuildKit registry caching
+  # This caches intermediate stages like `uv sync` and `npm install`
   - name: "gcr.io/cloud-builders/docker"
     entrypoint: "bash"
     args:
-      [
-        "-c",
-        "docker pull europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest || exit 0",
-      ]
+      - "-c"
+      - |
+        docker buildx create --name mybuilder --use &&
+        docker buildx build \
+          --push \
+          --cache-from type=registry,ref=europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:buildcache \
+          --cache-to type=registry,ref=europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:buildcache,mode=max \
+          -t europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA \
+          -t europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest \
+          .
 
-  # 1. Build the container image using the pulled image as cache
-  - name: "gcr.io/cloud-builders/docker"
-    args:
-      - "build"
-      - "--cache-from"
-      - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest"
-      - "-t"
-      - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA"
-      - "-t"
-      - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest"
-      - "."
-
-  # 2. Push the container image to Artifact Registry
-  - name: "gcr.io/cloud-builders/docker"
-    args:
-      - "push"
-      - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent"
-      - "--all-tags"
-
-  # 3. Deploy container image to Cloud Run
+  # 2. Deploy container image to Cloud Run
   - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
     entrypoint: "bash"
     args:
@@ -37,18 +25,14 @@ steps:
           --image europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA \
           --project ${PROJECT_ID} \
           --region europe-west1 \
-          --add-volume=name=env-volume,type=cloud-secret,secret=monitoring-dgtl-env \
-          --add-volume-mount=volume=env-volume,mount-path=/app/.env,sub-path=latest \
+          --set-env-vars DOTENV_PATH=/run/secrets/dotenv \
+          --set-secrets /run/secrets/dotenv=monitoring-dgtl-env:latest \
           --cpu 2 \
           --memory 2Gi \
           --timeout 600 \
           --max-instances 1 \
           --port 8080 \
           --no-allow-unauthenticated
-
-images:
-  - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:$COMMIT_SHA"
-  - "europe-west1-docker.pkg.dev/${PROJECT_ID}/tma-monitoring-agent-repo/monitor-agent:latest"
 
 options:
   logging: CLOUD_LOGGING_ONLY
