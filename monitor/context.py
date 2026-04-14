@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -148,8 +149,10 @@ def build_run_context_from_docs(
 
     all_gcp_projects = sorted({project for cfg in project_configs for project in cfg.gcp_projects})
     all_repositories = sorted({repo for cfg in project_configs for repo in cfg.repositories})
-    project_recipients = [recipient for cfg in project_configs for recipient in cfg.report_recipients]
-    recipients = settings.report_recipients or sorted(set(project_recipients))
+    recipients = sorted(set(settings.report_recipients))
+
+    logger = logging.getLogger(__name__)
+    logger.debug(recipients)
 
     window_start = run_timestamp - timedelta(minutes=lookback_minutes)
 
